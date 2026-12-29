@@ -20,11 +20,11 @@ A feature is **DONE** (`[x]`) only when implemented, reachable in game, tested, 
 - [x] `TF-011` | `ui` | Touch controls (virtual joystick, look, tap/hold, customizable layout) + kb/mouse | `ui::tests::touch_input_mapping` | Passing
 
 ## Milestone 4: World Generation, Lighting & Saving
-- [ ] `TF-012` | `world` | Infinite seeded deterministic terrain, height >= 384 (`-64..320`) | `world::tests::gen_determinism` | -
-- [ ] `TF-013` | `world` | 25+ distinct original biomes with climate & terrain splines | `world::tests::all_biomes_reachable` | -
-- [ ] `TF-014` | `world` | Noise caves, ravines, underground lakes, lava pools, lush/crystal caverns, deep dark | `world::tests::subterranean_features` | -
-- [ ] `TF-015` | `world` | Sky light + block light propagation & smooth lighting | `world::tests::light_propagation` | -
-- [ ] `TF-016` | `world` | Region-file saves (`.tfr`) with LZ4 compression, CRC32C checksums, backups, migration | `world::tests::region_roundtrip_and_corrupt_recovery` | -
+- [x] `TF-012` | `world` | Infinite seeded deterministic terrain, height >= 384 (`-64..320`) | `world::tests::gen_determinism` | `desktop_world.png` (464 verts, 232 tris)
+- [x] `TF-013` | `world` | 25+ distinct original biomes with climate & terrain splines | `world::tests::all_biomes_reachable` | 28 biomes implemented & tested
+- [x] `TF-014` | `world` | Noise caves, ravines, underground lakes, lava pools, lush/crystal caverns, deep dark | `world::tests::subterranean_features` | Passing
+- [x] `TF-015` | `world` | Sky light + block light propagation & smooth lighting | `world::tests::light_propagation` | Passing
+- [x] `TF-016` | `world` | Region-file saves (`.tfr`) with LZ4 compression, CRC32C checksums, backups, migration | `world::tests::region_roundtrip_and_corrupt_recovery` | Passing (`.bak` recovery verified)
 
 ## Milestone 5: Physics, Mining, Building, Inventory & Crafting (First Playable APK)
 - [ ] `TF-017` | `data` | 400+ original blocks & block states + procedural 16×16 textures | `data::tests::block_registry_count_and_textures` | -

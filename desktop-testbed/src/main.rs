@@ -106,6 +106,58 @@ fn main() {
     let height = 720;
     let t0 = Instant::now();
     let pixels = match scene.as_str() {
+        "world" => {
+            let mut col = terraforge_world::terrain::generate_surface_chunk(
+                42_991,
+                terraforge_core::ChunkPos::new(8, 3),
+            );
+            for cx in 0..16 {
+                let candidate = terraforge_world::terrain::generate_surface_chunk(
+                    42_991,
+                    terraforge_core::ChunkPos::new(cx, 3),
+                );
+                if (135..260).any(|y| candidate.get(8, y, 8) == terraforge_core::BlockId(2)) {
+                    col = candidate;
+                    break;
+                }
+            }
+            terraforge_world::lighting::compute_chunk_lighting(&mut col);
+            let mut surf_y = 135usize;
+            for y in (16..350).rev() {
+                let b = col.get(8, y, 8);
+                if b != terraforge_core::BlockId::AIR && b != terraforge_core::BlockId(8) {
+                    surf_y = y;
+                    break;
+                }
+            }
+            let base_y = surf_y.saturating_sub(6);
+            let mut sub = SubchunkGrid::default();
+            for y in 0..16 {
+                let wy = base_y + y;
+                for z in 0..16 {
+                    for x in 0..16 {
+                        sub.set(x, y, z, col.get(x, wy, z));
+                        sub.set_light(x, y, z, col.sky_light(x, wy, z), col.block_light(x, wy, z));
+                    }
+                }
+            }
+            let mesh = greedy_mesh_subchunk(&sub, [0.0, 0.0, 0.0]);
+            println!(
+                "World gen subchunk mesh: {} vertices, {} triangles",
+                mesh.vertices.len(),
+                mesh.indices.len() / 3
+            );
+            render_offscreen_chunks(
+                &ctx,
+                width,
+                height,
+                &mesh.vertices,
+                &mesh.indices,
+                Vec3::new(22.0, 16.0, 22.0),
+                Vec3::new(8.0, 6.0, 8.0),
+            )
+            .expect("render offscreen world gen")
+        }
         "chunks" => {
             let grid = build_demo_voxel_scene();
             let mesh = greedy_mesh_subchunk(&grid, [0.0, 0.0, 0.0]);
