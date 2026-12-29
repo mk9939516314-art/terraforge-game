@@ -20,6 +20,8 @@ terraforge-world.workspace = true
 
 [target.'cfg(target_os = "android")'.dependencies]
 android-activity.workspace = true
+ash.workspace = true
+raw-window-handle.workspace = true
 
 [lints]
 workspace = true

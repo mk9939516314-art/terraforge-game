@@ -1,3 +1,5 @@
+pub mod textures;
+
 use serde::{Deserialize, Serialize};
 use terraforge_core::BlockId;
 
@@ -27,6 +29,7 @@ pub fn validate_pack_manifest(manifest: &PackManifest) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use textures::{TEX_BYTES, TextureLayer, generate_core_texture_array};
 
     #[test]
     fn manifest_validation() {
@@ -36,5 +39,11 @@ mod tests {
             description: "Core pack".to_owned(),
         };
         assert!(validate_pack_manifest(&valid));
+    }
+
+    #[test]
+    fn core_textures_generated() {
+        let atlas = generate_core_texture_array();
+        assert_eq!(atlas.len(), (TextureLayer::Count as usize) * TEX_BYTES);
     }
 }

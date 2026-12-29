@@ -1311,7 +1311,9 @@ name = "terraforge-android"
 version = "0.1.0"
 dependencies = [
  "android-activity",
+ "ash",
  "log",
+ "raw-window-handle",
  "terraforge-audio",
  "terraforge-core",
  "terraforge-data",

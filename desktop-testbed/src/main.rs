@@ -1,5 +1,150 @@
+use glam::Vec3;
+use std::fs::{self, File};
+use std::io::BufWriter;
+use std::path::PathBuf;
+use std::time::Instant;
+use terraforge_core::BlockId;
+use terraforge_render::chunk_renderer::render_offscreen_chunks;
+use terraforge_render::mesher::{SubchunkGrid, greedy_mesh_subchunk};
+use terraforge_render::vulkan_ctx::{VulkanContext, render_offscreen_triangle};
+
+fn save_png(path: &PathBuf, width: u32, height: u32, rgba: &[u8]) {
+    if let Some(parent) = path.parent() {
+        fs::create_dir_all(parent).expect("create screenshot parent dir");
+    }
+    let file = File::create(path).expect("create screenshot file");
+    let w = BufWriter::new(file);
+    let mut encoder = png::Encoder::new(w, width, height);
+    encoder.set_color(png::ColorType::Rgba);
+    encoder.set_depth(png::BitDepth::Eight);
+    let mut writer = encoder.write_header().expect("write PNG header");
+    writer.write_image_data(rgba).expect("write PNG data");
+}
+
+fn build_demo_voxel_scene() -> SubchunkGrid {
+    let mut g = SubchunkGrid::default();
+    for z in 0..16usize {
+        for x in 0..16usize {
+            let hill =
+                ((x as f32 * 0.32).sin() * 2.0 + (z as f32 * 0.28).cos() * 2.0 + 5.0) as usize;
+            let top = hill.clamp(2, 10);
+            for y in 0..=top {
+                let id = if y == 0 {
+                    BlockId(9) // Bedrock
+                } else if y + 2 < top {
+                    if (x + y + z) % 7 == 0 {
+                        BlockId(7) // Copper ore
+                    } else {
+                        BlockId(1) // Stone
+                    }
+                } else if y < top {
+                    BlockId(3) // Loam
+                } else if top <= 3 {
+                    BlockId(4) // Sand near pond
+                } else {
+                    BlockId(2) // Turf
+                };
+                g.set(x, y, z, id);
+            }
+        }
+    }
+
+    // Timber + Leaves tree at (4, top, 4)
+    for y in 6..11 {
+        g.set(4, y, 4, BlockId(5));
+    }
+    for dy in 9..12 {
+        let r: i32 = if dy == 11 { 1 } else { 2 };
+        for dz in -r..=r {
+            for dx in -r..=r {
+                if dx == 0 && dz == 0 && dy < 11 {
+                    continue;
+                }
+                g.set((4 + dx) as usize, dy, (4 + dz) as usize, BlockId(6));
+            }
+        }
+    }
+
+    // Small wooden plank shelter at (10..14, 5..8, 9..13)
+    for y in 5..8 {
+        for z in 9..13 {
+            for x in 10..14 {
+                if x == 10 || x == 13 || z == 9 || z == 12 || y == 7 {
+                    g.set(x, y, z, BlockId(10));
+                }
+            }
+        }
+    }
+
+    g
+}
+
 fn main() {
-    println!("TerraForge Desktop Testbed v{}", env!("CARGO_PKG_VERSION"));
+    let args: Vec<String> = std::env::args().collect();
+    let mut screenshot_path: Option<PathBuf> = None;
+    let mut scene = "triangle".to_owned();
+    let mut i = 1;
+    while i < args.len() {
+        if args[i] == "--screenshot" && i + 1 < args.len() {
+            screenshot_path = Some(PathBuf::from(&args[i + 1]));
+            i += 2;
+        } else if args[i] == "--scene" && i + 1 < args.len() {
+            scene = args[i + 1].clone();
+            i += 2;
+        } else {
+            i += 1;
+        }
+    }
+
+    let ctx = VulkanContext::new(true, &[], false).expect("initialize Vulkan 1.1 context");
+    println!(
+        "TerraForge Desktop Testbed | GPU: {} | Scene: {scene}",
+        ctx.device_name
+    );
+
+    let width = 1280;
+    let height = 720;
+    let t0 = Instant::now();
+    let pixels = match scene.as_str() {
+        "chunks" => {
+            let grid = build_demo_voxel_scene();
+            let mesh = greedy_mesh_subchunk(&grid, [0.0, 0.0, 0.0]);
+            println!(
+                "Greedy mesh: {} vertices, {} triangles",
+                mesh.vertices.len(),
+                mesh.indices.len() / 3
+            );
+            render_offscreen_chunks(
+                &ctx,
+                width,
+                height,
+                &mesh.vertices,
+                &mesh.indices,
+                Vec3::new(19.5, 14.5, 20.5),
+                Vec3::new(7.5, 5.5, 7.5),
+            )
+            .expect("render offscreen chunks")
+        }
+        _ => render_offscreen_triangle(&ctx, width, height, 0.35)
+            .expect("render offscreen Vulkan triangle"),
+    };
+    let elapsed_ms = t0.elapsed().as_secs_f64() * 1000.0;
+    let fps = 1000.0 / elapsed_ms.max(0.001);
+
+    println!(
+        "Rendered {width}x{height} in {elapsed_ms:.2} ms ({fps:.1} fps), validation errors: {}",
+        ctx.validation_error_count()
+    );
+    assert_eq!(
+        ctx.validation_error_count(),
+        0,
+        "Vulkan validation layers reported errors!"
+    );
+
+    if let Some(path) = screenshot_path {
+        save_png(&path, width, height, &pixels);
+        println!("Saved screenshot to {}", path.display());
+    }
 }
 
 #[cfg(test)]

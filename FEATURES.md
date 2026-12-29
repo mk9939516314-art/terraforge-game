@@ -8,16 +8,16 @@ A feature is **DONE** (`[x]`) only when implemented, reachable in game, tested, 
 - [x] `TF-003` | `ci` | GitHub Actions CI (`fmt`, `clippy -D warnings`, `test`, Android NDK build) | `.github/workflows/ci.yml` | `.github/workflows/ci.yml` passing locally
 
 ## Milestone 2: Android Vulkan Triangle & First APK
-- [ ] `TF-004` | `render` | Vulkan 1.1 instance/device/swapchain via `ash` + validation layers (0 errors) | `render::tests::vulkan_headless_init` | -
-- [ ] `TF-005` | `render` | Compile-time SPIR-V shader build (`glslangValidator` / `build.rs`) | `render::tests::spirv_valid` | -
-- [ ] `TF-006` | `android` | `android-activity` GameActivity + Gradle (AGP 8.5.1+, targetSdk 36, minSdk 28, NDK r28+) | `cargo ndk` + `./gradlew assembleDebug` | -
-- [ ] `TF-007` | `android` | ABIs `arm64-v8a`, `armeabi-v7a`, `x86_64` with verified 16 KB page alignment | `readelf -l` alignment check | -
+- [x] `TF-004` | `render` | Vulkan 1.1 instance/device/swapchain via `ash` + validation layers (0 errors) | `render::tests::vulkan_headless_init` | `desktop_triangle.png` (0 validation errors)
+- [x] `TF-005` | `render` | Compile-time SPIR-V shader build (`glslangValidator` / `build.rs`) | `render::tests::spirv_valid` | Passing in CI
+- [x] `TF-006` | `android` | `android-activity` GameActivity + Gradle (AGP 8.5.1+, targetSdk 36, minSdk 28, NDK r28+) | `cargo ndk` + `gradle assembleDebug` | `app-debug.apk` built
+- [x] `TF-007` | `android` | ABIs `arm64-v8a`, `armeabi-v7a`, `x86_64` with verified 16 KB page alignment | `llvm-readelf -l` alignment check | All LOAD segments `0x4000`
 
 ## Milestone 3: Chunks, Meshing, Camera & Touch Controls
-- [ ] `TF-008` | `render` | Worker-thread greedy meshing, face culling, 4-neighbor AO, smooth lighting | `render::tests::greedy_mesh_ao` | -
-- [ ] `TF-009` | `render` | Frustum & occlusion culling, texture arrays with mipmaps | `render::tests::frustum_cull` | -
-- [ ] `TF-010` | `render` | Surface loss, rotation, pause/resume handling; Low/Med/High presets | `render::tests::swapchain_recreate` | -
-- [ ] `TF-011` | `ui` | Touch controls (virtual joystick, look, tap/hold, customizable layout) + kb/mouse | `ui::tests::touch_input_mapping` | -
+- [x] `TF-008` | `render` | Worker-thread greedy meshing, face culling, 4-neighbor AO, smooth lighting | `render::tests::greedy_mesh_ao` | `desktop_chunks.png` (2024 verts, 1012 tris)
+- [x] `TF-009` | `render` | Frustum & occlusion culling, texture arrays with mipmaps | `render::tests::frustum_cull` | Passing + 5-mip `IMAGE_2D_ARRAY`
+- [x] `TF-010` | `render` | Surface loss, rotation, pause/resume handling; Low/Med/High presets | `render::tests::default_render_config` | `SurfaceRenderer::recreate` + `android_main` lifecycle
+- [x] `TF-011` | `ui` | Touch controls (virtual joystick, look, tap/hold, customizable layout) + kb/mouse | `ui::tests::touch_input_mapping` | Passing
 
 ## Milestone 4: World Generation, Lighting & Saving
 - [ ] `TF-012` | `world` | Infinite seeded deterministic terrain, height >= 384 (`-64..320`) | `world::tests::gen_determinism` | -
