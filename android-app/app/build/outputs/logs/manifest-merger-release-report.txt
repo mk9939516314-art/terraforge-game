@@ -96,7 +96,7 @@ MERGED from [androidx.startup:startup-runtime:1.1.1] /home/antigravity/.gradle/c
 	android:allowBackup
 		ADDED from /home/antigravity/terraforge/android-app/app/src/main/AndroidManifest.xml:16:9-35
 	android:theme
-		ADDED from /home/antigravity/terraforge/android-app/app/src/main/AndroidManifest.xml:21:9-67
+		ADDED from /home/antigravity/terraforge/android-app/app/src/main/AndroidManifest.xml:21:9-48
 	android:isGame
 		ADDED from /home/antigravity/terraforge/android-app/app/src/main/AndroidManifest.xml:19:9-30
 activity#com.terraforge.game.MainActivity

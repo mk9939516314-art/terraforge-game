@@ -59,8 +59,8 @@
 35-->/home/antigravity/terraforge/android-app/app/src/main/AndroidManifest.xml:19:9-30
 36        android:label="TerraForge"
 36-->/home/antigravity/terraforge/android-app/app/src/main/AndroidManifest.xml:20:9-35
-37        android:theme="@android:style/Theme.NoTitleBar.Fullscreen" >
-37-->/home/antigravity/terraforge/android-app/app/src/main/AndroidManifest.xml:21:9-67
+37        android:theme="@style/Theme.TerraForge" >
+37-->/home/antigravity/terraforge/android-app/app/src/main/AndroidManifest.xml:21:9-48
 38        <activity
 38-->/home/antigravity/terraforge/android-app/app/src/main/AndroidManifest.xml:22:9-35:20
 39            android:name="com.terraforge.game.MainActivity"

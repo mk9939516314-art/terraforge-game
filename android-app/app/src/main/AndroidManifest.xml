@@ -18,7 +18,7 @@
         android:hasCode="true"
         android:isGame="true"
         android:label="TerraForge"
-        android:theme="@android:style/Theme.NoTitleBar.Fullscreen">
+        android:theme="@style/Theme.TerraForge">
         <activity
             android:name="com.terraforge.game.MainActivity"
             android:configChanges="mcc|mnc|locale|touchscreen|keyboard|keyboardHidden|navigation|screenLayout|fontScale|uiMode|orientation|density|screenSize|smallestScreenSize|layoutDirection|colorMode"
