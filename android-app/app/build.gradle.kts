@@ -45,6 +45,10 @@ android {
         }
     }
 
+    androidResources {
+        noCompress += listOf("wav", "rgba", "bin")
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17

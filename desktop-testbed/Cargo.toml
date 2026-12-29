@@ -5,9 +5,11 @@ edition.workspace = true
 license.workspace = true
 
 [dependencies]
+bytemuck.workspace = true
 glam.workspace = true
 log.workspace = true
 png.workspace = true
+serde_json.workspace = true
 terraforge-audio.workspace = true
 terraforge-core.workspace = true
 terraforge-data.workspace = true

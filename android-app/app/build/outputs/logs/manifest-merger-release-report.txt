@@ -1,9 +1,9 @@
 -- Merging decision tree log ---
 manifest
-ADDED from /home/antigravity/terraforge/android-app/app/src/main/AndroidManifest.xml:2:1-37:12
-INJECTED from /home/antigravity/terraforge/android-app/app/src/main/AndroidManifest.xml:2:1-37:12
-INJECTED from /home/antigravity/terraforge/android-app/app/src/main/AndroidManifest.xml:2:1-37:12
-INJECTED from /home/antigravity/terraforge/android-app/app/src/main/AndroidManifest.xml:2:1-37:12
+ADDED from /home/antigravity/terraforge/android-app/app/src/main/AndroidManifest.xml:2:1-38:12
+INJECTED from /home/antigravity/terraforge/android-app/app/src/main/AndroidManifest.xml:2:1-38:12
+INJECTED from /home/antigravity/terraforge/android-app/app/src/main/AndroidManifest.xml:2:1-38:12
+INJECTED from /home/antigravity/terraforge/android-app/app/src/main/AndroidManifest.xml:2:1-38:12
 MERGED from [androidx.appcompat:appcompat-resources:1.7.0] /home/antigravity/.gradle/caches/8.8/transforms/440b0cc212a08fd2ccd7f1d459a9c3e7/transformed/appcompat-resources-1.7.0/AndroidManifest.xml:2:1-7:12
 MERGED from [androidx.appcompat:appcompat:1.7.0] /home/antigravity/.gradle/caches/8.8/transforms/0ef6a395ea82ea7657bfe9c29c3fefbc/transformed/appcompat-1.7.0/AndroidManifest.xml:2:1-7:12
 MERGED from [androidx.fragment:fragment:1.5.4] /home/antigravity/.gradle/caches/8.8/transforms/d7c509fc0117393c93a14fd7a87871f7/transformed/fragment-1.5.4/AndroidManifest.xml:17:1-24:12
@@ -69,8 +69,8 @@ ADDED from /home/antigravity/terraforge/android-app/app/src/main/AndroidManifest
 	android:name
 		ADDED from /home/antigravity/terraforge/android-app/app/src/main/AndroidManifest.xml:12:9-52
 application
-ADDED from /home/antigravity/terraforge/android-app/app/src/main/AndroidManifest.xml:15:5-36:19
-INJECTED from /home/antigravity/terraforge/android-app/app/src/main/AndroidManifest.xml:15:5-36:19
+ADDED from /home/antigravity/terraforge/android-app/app/src/main/AndroidManifest.xml:15:5-37:19
+INJECTED from /home/antigravity/terraforge/android-app/app/src/main/AndroidManifest.xml:15:5-37:19
 MERGED from [androidx.emoji2:emoji2:1.3.0] /home/antigravity/.gradle/caches/8.8/transforms/c043a1ca3164d03b2d472d5d97d0b28f/transformed/emoji2-1.3.0/AndroidManifest.xml:23:5-33:19
 MERGED from [androidx.emoji2:emoji2:1.3.0] /home/antigravity/.gradle/caches/8.8/transforms/c043a1ca3164d03b2d472d5d97d0b28f/transformed/emoji2-1.3.0/AndroidManifest.xml:23:5-33:19
 MERGED from [androidx.lifecycle:lifecycle-process:2.6.2] /home/antigravity/.gradle/caches/8.8/transforms/bbad854321a01a43b0f6f30516c9dc93/transformed/lifecycle-process-2.6.2/AndroidManifest.xml:23:5-33:19
@@ -100,33 +100,35 @@ MERGED from [androidx.startup:startup-runtime:1.1.1] /home/antigravity/.gradle/c
 	android:isGame
 		ADDED from /home/antigravity/terraforge/android-app/app/src/main/AndroidManifest.xml:19:9-30
 activity#com.terraforge.game.MainActivity
-ADDED from /home/antigravity/terraforge/android-app/app/src/main/AndroidManifest.xml:22:9-35:20
+ADDED from /home/antigravity/terraforge/android-app/app/src/main/AndroidManifest.xml:22:9-36:20
 	android:screenOrientation
-		ADDED from /home/antigravity/terraforge/android-app/app/src/main/AndroidManifest.xml:27:13-56
+		ADDED from /home/antigravity/terraforge/android-app/app/src/main/AndroidManifest.xml:28:13-56
 	android:launchMode
 		ADDED from /home/antigravity/terraforge/android-app/app/src/main/AndroidManifest.xml:26:13-44
 	android:exported
 		ADDED from /home/antigravity/terraforge/android-app/app/src/main/AndroidManifest.xml:25:13-36
+	android:resizeableActivity
+		ADDED from /home/antigravity/terraforge/android-app/app/src/main/AndroidManifest.xml:27:13-47
 	android:configChanges
 		ADDED from /home/antigravity/terraforge/android-app/app/src/main/AndroidManifest.xml:24:13-204
 	android:name
 		ADDED from /home/antigravity/terraforge/android-app/app/src/main/AndroidManifest.xml:23:13-60
 meta-data#android.app.lib_name
-ADDED from /home/antigravity/terraforge/android-app/app/src/main/AndroidManifest.xml:28:13-30:54
+ADDED from /home/antigravity/terraforge/android-app/app/src/main/AndroidManifest.xml:29:13-31:54
 	android:value
-		ADDED from /home/antigravity/terraforge/android-app/app/src/main/AndroidManifest.xml:30:17-51
+		ADDED from /home/antigravity/terraforge/android-app/app/src/main/AndroidManifest.xml:31:17-51
 	android:name
-		ADDED from /home/antigravity/terraforge/android-app/app/src/main/AndroidManifest.xml:29:17-52
+		ADDED from /home/antigravity/terraforge/android-app/app/src/main/AndroidManifest.xml:30:17-52
 intent-filter#action:name:android.intent.action.MAIN+category:name:android.intent.category.LAUNCHER
-ADDED from /home/antigravity/terraforge/android-app/app/src/main/AndroidManifest.xml:31:13-34:29
+ADDED from /home/antigravity/terraforge/android-app/app/src/main/AndroidManifest.xml:32:13-35:29
 action#android.intent.action.MAIN
-ADDED from /home/antigravity/terraforge/android-app/app/src/main/AndroidManifest.xml:32:17-69
+ADDED from /home/antigravity/terraforge/android-app/app/src/main/AndroidManifest.xml:33:17-69
 	android:name
-		ADDED from /home/antigravity/terraforge/android-app/app/src/main/AndroidManifest.xml:32:25-66
+		ADDED from /home/antigravity/terraforge/android-app/app/src/main/AndroidManifest.xml:33:25-66
 category#android.intent.category.LAUNCHER
-ADDED from /home/antigravity/terraforge/android-app/app/src/main/AndroidManifest.xml:33:17-77
+ADDED from /home/antigravity/terraforge/android-app/app/src/main/AndroidManifest.xml:34:17-77
 	android:name
-		ADDED from /home/antigravity/terraforge/android-app/app/src/main/AndroidManifest.xml:33:27-74
+		ADDED from /home/antigravity/terraforge/android-app/app/src/main/AndroidManifest.xml:34:27-74
 uses-sdk
 INJECTED from /home/antigravity/terraforge/android-app/app/src/main/AndroidManifest.xml reason: use-sdk injection requested
 INJECTED from /home/antigravity/terraforge/android-app/app/src/main/AndroidManifest.xml

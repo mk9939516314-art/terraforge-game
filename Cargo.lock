@@ -1357,9 +1357,11 @@ dependencies = [
 name = "terraforge-desktop-testbed"
 version = "0.1.0"
 dependencies = [
+ "bytemuck",
  "glam",
  "log",
  "png",
+ "serde_json",
  "terraforge-audio",
  "terraforge-core",
  "terraforge-data",

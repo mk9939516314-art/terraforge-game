@@ -6,7 +6,11 @@ export ANDROID_HOME="${ANDROID_HOME:-/opt/android-sdk}"
 export ANDROID_NDK_HOME="${ANDROID_NDK_HOME:-$ANDROID_HOME/ndk/28.2.13676358}"
 JNI_LIBS="$ROOT/android-app/app/src/main/jniLibs"
 
-mkdir -p "$JNI_LIBS" "$ROOT/dist"
+mkdir -p "$JNI_LIBS" "$ROOT/dist" "$ROOT/android-app/app/src/main/assets"
+
+echo "==> Generating TerraForge full original asset pack (music, SFX, 64x64 HD atlases, registries)"
+cargo run --release --manifest-path "$ROOT/Cargo.toml" -p terraforge-desktop-testbed -- --gen-assets "$ROOT/android-app/app/src/main/assets"
+du -sh "$ROOT/android-app/app/src/main/assets"
 
 echo "==> Building terraforge-android for arm64-v8a, armeabi-v7a, x86_64"
 RUSTFLAGS="-C link-arg=-Wl,-z,max-page-size=16384" \

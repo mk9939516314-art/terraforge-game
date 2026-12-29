@@ -1,3 +1,5 @@
+mod packgen;
+
 use glam::Vec3;
 use std::fs::{self, File};
 use std::io::BufWriter;
@@ -82,6 +84,7 @@ fn build_demo_voxel_scene() -> SubchunkGrid {
 fn main() {
     let args: Vec<String> = std::env::args().collect();
     let mut screenshot_path: Option<PathBuf> = None;
+    let mut gen_assets_dir: Option<PathBuf> = None;
     let mut scene = "triangle".to_owned();
     let mut i = 1;
     while i < args.len() {
@@ -91,9 +94,17 @@ fn main() {
         } else if args[i] == "--scene" && i + 1 < args.len() {
             scene = args[i + 1].clone();
             i += 2;
+        } else if args[i] == "--gen-assets" && i + 1 < args.len() {
+            gen_assets_dir = Some(PathBuf::from(&args[i + 1]));
+            i += 2;
         } else {
             i += 1;
         }
+    }
+
+    if let Some(out_dir) = gen_assets_dir {
+        packgen::generate_full_asset_pack(&out_dir);
+        return;
     }
 
     let ctx = VulkanContext::new(true, &[], false).expect("initialize Vulkan 1.1 context");
