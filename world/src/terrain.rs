@@ -73,25 +73,30 @@ pub fn generate_surface_chunk(seed: u64, pos: ChunkPos) -> ChunkColumn {
                 }
             }
 
-            // Deterministic sparse tree placement on forested biomes
+            // Deterministic tree placement on surface turf
             if surface_y > SEA_LEVEL_IDX + 1
                 && lx > 2
                 && lx < 13
                 && lz > 2
                 && lz < 13
-                && matches!(
-                    biome,
-                    BiomeId::WhisperingWoods
-                        | BiomeId::BirchGlade
-                        | BiomeId::EmeraldJungle
-                        | BiomeId::AncientPinewood
-                )
+                && biome.surface_block() == BlockId(2)
             {
                 let mut rng = SplitMix64::new(
                     seed ^ ((base_wx + lx as i32) as u64).wrapping_mul(0x9E37_79B9)
                         ^ ((base_wz + lz as i32) as u64).wrapping_mul(0xBF58_476D),
                 );
-                if rng.next_u64().is_multiple_of(97) {
+                let density = if matches!(
+                    biome,
+                    BiomeId::WhisperingWoods
+                        | BiomeId::BirchGlade
+                        | BiomeId::EmeraldJungle
+                        | BiomeId::AncientPinewood
+                ) {
+                    23
+                } else {
+                    43
+                };
+                if rng.next_u64().is_multiple_of(density) {
                     for ty in 1..=4 {
                         col.set(lx, surface_y + ty, lz, BlockId(5));
                     }

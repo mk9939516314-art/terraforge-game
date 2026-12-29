@@ -27,10 +27,10 @@ void main() {
     float blk = float((in_light_ao >> 16u) & 0xFFu) / 255.0;
 
     float ndotl = max(dot(in_normal, normalize(pc.sun_dir_time.xyz)), 0.0);
-    float directional = 0.55 + 0.45 * ndotl;
-    float ao_curve = mix(0.45, 1.0, ao);
-    float light = max(sky * directional, blk);
-    v_shade = clamp(light * ao_curve, 0.08, 1.15);
+    float directional = 0.65 + 0.35 * ndotl;
+    float ao_curve = mix(0.55, 1.0, ao);
+    float light = max(max(sky, 0.38) * directional, blk);
+    v_shade = clamp(light * ao_curve, 0.32, 1.15);
 
     float dist = gl_Position.w;
     float fog_start = pc.fog_color_dist.w * 0.45;

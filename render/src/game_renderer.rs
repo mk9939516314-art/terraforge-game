@@ -1020,6 +1020,14 @@ impl GameSurfaceRenderer {
         if caps.max_image_count > 0 && image_count > caps.max_image_count {
             image_count = caps.max_image_count;
         }
+        let pre_transform = if caps
+            .supported_transforms
+            .contains(vk::SurfaceTransformFlagsKHR::IDENTITY)
+        {
+            vk::SurfaceTransformFlagsKHR::IDENTITY
+        } else {
+            caps.current_transform
+        };
         let swapchain = unsafe {
             swapchain_loader.create_swapchain(
                 &vk::SwapchainCreateInfoKHR::default()
@@ -1031,7 +1039,7 @@ impl GameSurfaceRenderer {
                     .image_array_layers(1)
                     .image_usage(vk::ImageUsageFlags::COLOR_ATTACHMENT)
                     .image_sharing_mode(vk::SharingMode::EXCLUSIVE)
-                    .pre_transform(caps.current_transform)
+                    .pre_transform(pre_transform)
                     .composite_alpha(vk::CompositeAlphaFlagsKHR::OPAQUE)
                     .present_mode(vk::PresentModeKHR::FIFO)
                     .clipped(true)

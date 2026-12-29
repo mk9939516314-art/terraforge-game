@@ -208,6 +208,66 @@ impl EntityMesh {
         let c = block_min + Vec3::splat(0.5);
         self.push_box(c, Vec3::splat(0.506), 0.0, [0.98, 0.92, 0.35, 0.22]);
     }
+
+    /// Appends blocky 3D clouds drifting across the sky like classic voxel sandboxes.
+    pub fn push_sky_clouds(&mut self, player_pos: Vec3, time: f32) {
+        let cloud_y = 116.0f32;
+        let drift = (time * 0.6) % 64.0;
+        let base_x = (player_pos.x / 32.0).floor() * 32.0;
+        let base_z = (player_pos.z / 32.0).floor() * 32.0;
+        for iz in -2..=2 {
+            for ix in -2..=2 {
+                if ((ix * 7 + iz * 13) & 3) == 0 {
+                    let cx = base_x + ix as f32 * 24.0 + drift - 32.0;
+                    let cz = base_z + iz as f32 * 24.0;
+                    self.push_box(
+                        Vec3::new(cx, cloud_y, cz),
+                        Vec3::new(7.5, 1.4, 4.5),
+                        0.0,
+                        [0.97, 0.98, 1.0, 0.88],
+                    );
+                    self.push_box(
+                        Vec3::new(cx + 4.0, cloud_y, cz + 3.5),
+                        Vec3::new(4.5, 1.4, 3.0),
+                        0.0,
+                        [0.97, 0.98, 1.0, 0.88],
+                    );
+                }
+            }
+        }
+    }
+
+    /// Appends a translucent blue water block top surface at `pos`.
+    pub fn push_water_surface(&mut self, x: f32, y: f32, z: f32) {
+        let base = self.vertices.len() as u32;
+        let col = [0.16, 0.46, 0.86, 0.72];
+        let n = [0.0, 1.0, 0.0];
+        let wy = y + 0.88;
+        self.vertices.extend_from_slice(&[
+            EntityVertex {
+                pos: [x, wy, z],
+                normal: n,
+                color: col,
+            },
+            EntityVertex {
+                pos: [x, wy, z + 1.0],
+                normal: n,
+                color: col,
+            },
+            EntityVertex {
+                pos: [x + 1.0, wy, z + 1.0],
+                normal: n,
+                color: col,
+            },
+            EntityVertex {
+                pos: [x + 1.0, wy, z],
+                normal: n,
+                color: col,
+            },
+        ]);
+        self.indices
+            .extend_from_slice(&[base, base + 1, base + 2, base + 2, base + 3, base]);
+    }
 }
 
 #[derive(Debug, Default, Clone)]

@@ -159,6 +159,19 @@ fn main() {
             let up = right.cross(fwd).normalize_or_zero();
 
             let mut entities = terraforge_render::entity_hud::EntityMesh::default();
+            entities.push_sky_clouds(session.player.position, session.world_time);
+            let px0 = session.player.position.x.floor() as i32;
+            let pz0 = session.player.position.z.floor() as i32;
+            for dz in -24..=24 {
+                for dx in -24..=24 {
+                    let wp = glam::IVec3::new(px0 + dx, 63, pz0 + dz);
+                    if session.block_at_world(wp) == BlockId(8)
+                        && session.block_at_world(wp + glam::IVec3::Y) == BlockId::AIR
+                    {
+                        entities.push_water_surface(wp.x as f32, wp.y as f32, wp.z as f32);
+                    }
+                }
+            }
             for c in &session.creatures {
                 let (body_col, head_col, biped) = match c.kind {
                     terraforge_sim::creatures::CreatureKind::MeadowCow => {
