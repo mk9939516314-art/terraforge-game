@@ -8,6 +8,7 @@ license.workspace = true
 glam.workspace = true
 serde.workspace = true
 terraforge-core.workspace = true
+terraforge-render.workspace = true
 terraforge-sim.workspace = true
 
 [lints]

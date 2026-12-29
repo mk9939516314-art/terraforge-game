@@ -37,7 +37,7 @@ A feature is **DONE** (`[x]`) only when implemented, reachable in game, tested, 
 - [x] `TF-022` | `sim` | Health, hunger, armor, air, XP, status effects, fall/fire/drowning, death/respawn, beds | `sim::tests::survival_vitals` | Passing
 - [x] `TF-023` | `sim` | Fluid flow (water/lava), fire spread, gravity blocks, explosions | `sim::tests::fluids_fire_explosions` | Passing
 - [x] `TF-024` | `sim` | 60+ original creatures (62 total incl. farm, pets, mounts, water, villagers, golems, monsters) + AI/A* | `sim::tests::creature_registry_and_ai` | Passing
-- [ ] `TF-025` | `render` | Box-model skeletal animation, first-person hand & held items, particles | `render::tests::entity_and_hand_render` | Pending live Android/desktop entity pass
+- [x] `TF-025` | `render` | Box-model skeletal animation, first-person hand & held items, particles | `render::tests::entity_and_hand_render` | `desktop_game.png` (live creatures, hand, 2D HUD)
 
 ## Milestone 7: Farming, Villages, Trading, Weather & Structures
 - [x] `TF-026` | `sim` | Farming, crop growth, animal breeding, taming, fishing | `sim::tests::farming_breeding_fishing_and_raids` | Passing

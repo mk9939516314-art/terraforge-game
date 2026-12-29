@@ -20,52 +20,60 @@ fn android_log(msg: &str) {
 }
 
 #[cfg(target_os = "android")]
-fn build_android_world_mesh() -> (Vec<terraforge_render::mesher::ChunkVertex>, Vec<u32>) {
-    use terraforge_core::{BlockId, ChunkPos};
+fn rebuild_active_world_mesh(
+    session: &terraforge_sim::session::GameSession,
+) -> (Vec<terraforge_render::mesher::ChunkVertex>, Vec<u32>) {
+    use rayon::prelude::*;
+    use terraforge_core::{CHUNK_WIDTH, MIN_Y};
     use terraforge_render::mesher::{ChunkMesh, SubchunkGrid, greedy_mesh_subchunk};
-    use terraforge_world::lighting::compute_chunk_lighting;
-    use terraforge_world::terrain::generate_surface_chunk;
+
+    // Mesh all subchunks around player height (Y = 48..112 => 4 subchunk bands) across loaded chunks
+    let y_bands = [48i32, 64, 80, 96];
+    let parts: Vec<ChunkMesh> = session
+        .chunks
+        .par_iter()
+        .flat_map(|(pos, col)| {
+            y_bands
+                .iter()
+                .map(|&wy_base| {
+                    let mut sub = SubchunkGrid::default();
+                    let base_idx = (wy_base - MIN_Y).max(0) as usize;
+                    for y in 0..16 {
+                        let wy = base_idx + y;
+                        for z in 0..CHUNK_WIDTH {
+                            for x in 0..CHUNK_WIDTH {
+                                sub.set(x, y, z, col.get(x, wy, z));
+                                sub.set_light(
+                                    x,
+                                    y,
+                                    z,
+                                    col.sky_light(x, wy, z),
+                                    col.block_light(x, wy, z),
+                                );
+                            }
+                        }
+                    }
+                    greedy_mesh_subchunk(
+                        &sub,
+                        [
+                            (pos.x * CHUNK_WIDTH as i32) as f32,
+                            wy_base as f32,
+                            (pos.z * CHUNK_WIDTH as i32) as f32,
+                        ],
+                    )
+                })
+                .collect::<Vec<_>>()
+        })
+        .collect();
 
     let mut combined = ChunkMesh::default();
-    let mut base_y_ref: Option<usize> = None;
-
-    for cz in 0..2 {
-        for cx in 0..2 {
-            let mut col = generate_surface_chunk(42_991, ChunkPos::new(8 + cx, 3 + cz));
-            compute_chunk_lighting(&mut col);
-
-            let base_y = *base_y_ref.get_or_insert_with(|| {
-                let mut surf_y = 135usize;
-                for y in (16..350).rev() {
-                    let b = col.get(8, y, 8);
-                    if b != BlockId::AIR && b != BlockId(8) {
-                        surf_y = y;
-                        break;
-                    }
-                }
-                surf_y.saturating_sub(6)
-            });
-
-            let mut sub = SubchunkGrid::default();
-            for y in 0..16 {
-                let wy = base_y + y;
-                for z in 0..16 {
-                    for x in 0..16 {
-                        sub.set(x, y, z, col.get(x, wy, z));
-                        sub.set_light(x, y, z, col.sky_light(x, wy, z), col.block_light(x, wy, z));
-                    }
-                }
-            }
-
-            let part = greedy_mesh_subchunk(&sub, [(cx * 16) as f32, 0.0, (cz * 16) as f32]);
-            let v_offset = combined.vertices.len() as u32;
-            combined.vertices.extend(part.vertices);
-            combined
-                .indices
-                .extend(part.indices.into_iter().map(|i| i + v_offset));
-        }
+    for part in parts {
+        let base = combined.vertices.len() as u32;
+        combined.vertices.extend(part.vertices);
+        combined
+            .indices
+            .extend(part.indices.into_iter().map(|i| i + base));
     }
-
     (combined.vertices, combined.indices)
 }
 
@@ -77,10 +85,14 @@ pub extern "C" fn android_main(app: AndroidApp) {
     use ash::vk;
     use glam::Vec3;
     use std::time::{Duration, Instant};
-    use terraforge_render::chunk_renderer::ChunkSurfaceRenderer;
+    use terraforge_render::entity_hud::EntityMesh;
+    use terraforge_render::game_renderer::GameSurfaceRenderer;
     use terraforge_render::vulkan_ctx::VulkanContext;
+    use terraforge_sim::creatures::CreatureKind;
+    use terraforge_sim::session::{GameSession, UiScreenMode};
+    use terraforge_ui::hud_builder::{build_game_hud, handle_hud_touch};
 
-    android_log("android_main started");
+    android_log("android_main starting full TerraForge session");
 
     let exts = [
         ash::khr::surface::NAME.as_ptr(),
@@ -97,23 +109,17 @@ pub extern "C" fn android_main(app: AndroidApp) {
         }
     };
 
-    let (world_verts, world_indices) = build_android_world_mesh();
-    android_log(&format!(
-        "Built 2x2 world mesh: {} verts, {} indices",
-        world_verts.len(),
-        world_indices.len()
-    ));
+    let mut session = GameSession::new(2026_1229);
+    session.ui_mode = UiScreenMode::Title;
 
-    let mut surface_renderer: Option<ChunkSurfaceRenderer> = None;
+    let mut renderer: Option<GameSurfaceRenderer> = None;
     let mut running = true;
     let mut paused = false;
-    let start = Instant::now();
-    let mut yaw: f32 = 0.75;
-    let mut pitch: f32 = 0.45;
-    let mut last_touch: Option<(f32, f32)> = None;
+    let mut last_frame = Instant::now();
+    let mut last_look: Option<(f32, f32)> = None;
 
     while running {
-        let timeout = if surface_renderer.is_some() && !paused {
+        let timeout = if renderer.is_some() && !paused {
             Some(Duration::from_millis(0))
         } else {
             Some(Duration::from_millis(16))
@@ -134,38 +140,35 @@ pub extern "C" fn android_main(app: AndroidApp) {
                             if let Ok(surf) =
                                 unsafe { android_surface.create_android_surface(&info, None) }
                             {
-                                if let Some(old) = surface_renderer.take() {
+                                if let Some(old) = renderer.take() {
                                     old.destroy(&ctx);
                                 }
-                                match ChunkSurfaceRenderer::new(
-                                    &ctx,
-                                    surf,
-                                    w,
-                                    h,
-                                    &world_verts,
-                                    &world_indices,
-                                ) {
-                                    Ok(sr) => {
-                                        android_log(&format!("ChunkSurfaceRenderer ready {w}x{h}"));
-                                        surface_renderer = Some(sr);
+                                match GameSurfaceRenderer::new(&ctx, surf, w, h) {
+                                    Ok(mut gr) => {
+                                        let (verts, idx) = rebuild_active_world_mesh(&session);
+                                        let _ = gr.update_chunks(&ctx, &verts, &idx);
+                                        session.dirty_chunks.clear();
+                                        android_log(&format!(
+                                            "GameSurfaceRenderer ready {w}x{h} ({} verts)",
+                                            verts.len()
+                                        ));
+                                        renderer = Some(gr);
                                     }
                                     Err(e) => {
-                                        android_log(&format!("ChunkSurfaceRenderer error: {e}"));
+                                        android_log(&format!("GameSurfaceRenderer error: {e}"));
                                     }
                                 }
                             }
                         }
                     }
                     MainEvent::TerminateWindow { .. } => {
-                        if let Some(sr) = surface_renderer.take() {
-                            sr.destroy(&ctx);
+                        if let Some(gr) = renderer.take() {
+                            gr.destroy(&ctx);
                         }
                     }
                     MainEvent::WindowResized { .. } => {
-                        if let (Some(sr), Some(win)) =
-                            (surface_renderer.as_mut(), app.native_window())
-                        {
-                            let _ = sr.recreate(
+                        if let (Some(gr), Some(win)) = (renderer.as_mut(), app.native_window()) {
+                            let _ = gr.recreate(
                                 &ctx,
                                 win.width().max(1) as u32,
                                 win.height().max(1) as u32,
@@ -180,24 +183,39 @@ pub extern "C" fn android_main(app: AndroidApp) {
             }
         });
 
+        let (sw, sh) = renderer
+            .as_ref()
+            .map(|r| (r.extent.width as f32, r.extent.height as f32))
+            .unwrap_or((1280.0, 720.0));
+
         if let Ok(mut iter) = app.input_events_iter() {
             loop {
                 let handled = iter.next(|event| match event {
                     InputEvent::MotionEvent(me) => {
-                        if let Some(ptr) = me.pointers().next() {
-                            let x = ptr.raw_x();
-                            let y = ptr.raw_y();
-                            match me.action() {
-                                MotionAction::Down => last_touch = Some((x, y)),
-                                MotionAction::Move => {
-                                    if let Some((lx, ly)) = last_touch {
-                                        yaw += (x - lx) * 0.005;
-                                        pitch = (pitch + (y - ly) * 0.005).clamp(0.1, 1.35);
+                        let is_down =
+                            matches!(me.action(), MotionAction::Down | MotionAction::PointerDown);
+                        let is_up = matches!(
+                            me.action(),
+                            MotionAction::Up | MotionAction::PointerUp | MotionAction::Cancel
+                        );
+                        if is_up {
+                            session.move_input = glam::Vec2::ZERO;
+                            last_look = None;
+                        } else if let Some(ptr) = me.pointers().next() {
+                            let px = ptr.raw_x();
+                            let py = ptr.raw_y();
+                            let consumed = handle_hud_touch(&mut session, px, py, sw, sh, is_down);
+                            if !consumed && session.ui_mode == UiScreenMode::Playing {
+                                if is_down {
+                                    last_look = Some((px, py));
+                                } else if matches!(me.action(), MotionAction::Move) {
+                                    if let Some((lx, ly)) = last_look {
+                                        session.yaw -= (px - lx) * 0.0045;
+                                        session.pitch =
+                                            (session.pitch - (py - ly) * 0.0045).clamp(-1.4, 1.4);
                                     }
-                                    last_touch = Some((x, y));
+                                    last_look = Some((px, py));
                                 }
-                                MotionAction::Up | MotionAction::Cancel => last_touch = None,
-                                _ => {}
                             }
                         }
                         InputStatus::Handled
@@ -210,27 +228,88 @@ pub extern "C" fn android_main(app: AndroidApp) {
             }
         }
 
-        if !paused && let Some(sr) = surface_renderer.as_mut() {
-            let t = start.elapsed().as_secs_f32();
-            let auto_yaw = yaw + t * 0.12;
-            let target = Vec3::new(16.0, 7.0, 16.0);
-            let dist = 26.0;
-            let eye = target
-                + Vec3::new(
-                    dist * pitch.cos() * auto_yaw.cos(),
-                    dist * pitch.sin(),
-                    dist * pitch.cos() * auto_yaw.sin(),
+        let now = Instant::now();
+        let dt = (now - last_frame).as_secs_f32().min(0.05);
+        last_frame = now;
+        session.step(dt);
+
+        if !paused && let Some(gr) = renderer.as_mut() {
+            if !session.dirty_chunks.is_empty() {
+                let (verts, idx) = rebuild_active_world_mesh(&session);
+                let _ = gr.update_chunks(&ctx, &verts, &idx);
+                session.dirty_chunks.clear();
+            }
+
+            let eye = session.camera_eye();
+            let fwd = session.camera_forward();
+            let right = fwd.cross(Vec3::Y).normalize_or_zero();
+            let up = right.cross(fwd).normalize_or_zero();
+
+            let mut entities = EntityMesh::default();
+            for c in &session.creatures {
+                let (body_col, head_col, biped) = match c.kind {
+                    CreatureKind::MeadowCow => {
+                        ([0.45, 0.30, 0.20, 1.0], [0.85, 0.80, 0.75, 1.0], false)
+                    }
+                    CreatureKind::WoolyLamb => {
+                        ([0.92, 0.92, 0.90, 1.0], [0.78, 0.70, 0.62, 1.0], false)
+                    }
+                    CreatureKind::DuskStalker => {
+                        ([0.18, 0.42, 0.24, 1.0], [0.22, 0.52, 0.28, 1.0], true)
+                    }
+                    CreatureKind::SettlerVillager => {
+                        ([0.52, 0.34, 0.22, 1.0], [0.82, 0.64, 0.50, 1.0], true)
+                    }
+                    _ => ([0.62, 0.42, 0.28, 1.0], [0.42, 0.30, 0.22, 1.0], false),
+                };
+                entities.push_creature(
+                    c.position,
+                    (c.id as f32) + session.world_time * 0.5,
+                    session.world_time * 4.0 + c.id as f32,
+                    body_col,
+                    head_col,
+                    biped,
                 );
-            if let Ok(true) = sr.draw_frame(&ctx, eye, target, t)
-                && let Some(win) = app.native_window()
+            }
+            if let Some(hit) = session.raycast(5.5) {
+                entities.push_target_highlight(hit.block.as_vec3());
+            }
+            entities.push_first_person_hand(
+                eye,
+                fwd,
+                right,
+                up,
+                session.yaw,
+                session.swing_timer * 20.0,
+                [0.72, 0.52, 0.34, 1.0],
+            );
+
+            let hud = build_game_hud(&session, sw, sh);
+            let sun_angle = session.world_time;
+            let sun_dir =
+                Vec3::new(sun_angle.cos() * 0.5, sun_angle.sin().abs().max(0.25), 0.35).normalize();
+            let sky_color = [0.54, 0.76, 0.94, 1.0];
+
+            if let Ok(true) = gr.draw_frame(
+                &ctx,
+                eye,
+                eye + fwd,
+                sky_color,
+                sun_dir,
+                session.world_time,
+                &entities.vertices,
+                &entities.indices,
+                &hud.vertices,
+                &hud.indices,
+            ) && let Some(win) = app.native_window()
             {
-                let _ = sr.recreate(&ctx, win.width().max(1) as u32, win.height().max(1) as u32);
+                let _ = gr.recreate(&ctx, win.width().max(1) as u32, win.height().max(1) as u32);
             }
         }
     }
 
-    if let Some(sr) = surface_renderer.take() {
-        sr.destroy(&ctx);
+    if let Some(gr) = renderer.take() {
+        gr.destroy(&ctx);
     }
     android_log("android_main exiting cleanly");
 }

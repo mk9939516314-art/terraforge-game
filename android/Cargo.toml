@@ -23,6 +23,7 @@ android-activity.workspace = true
 ash.workspace = true
 glam.workspace = true
 raw-window-handle.workspace = true
+rayon.workspace = true
 
 [lints]
 workspace = true

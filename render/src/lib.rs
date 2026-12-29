@@ -1,5 +1,7 @@
 pub mod chunk_renderer;
 pub mod culling;
+pub mod entity_hud;
+pub mod game_renderer;
 pub mod mesher;
 pub mod surface;
 pub mod vulkan_ctx;
@@ -95,5 +97,34 @@ mod tests {
         let frustum = Frustum::from_view_proj(proj * view);
         assert!(frustum.is_aabb_visible(Vec3::new(-1.0, -1.0, -1.0), Vec3::new(1.0, 1.0, 1.0)));
         assert!(!frustum.is_aabb_visible(Vec3::new(0.0, 0.0, 30.0), Vec3::new(2.0, 2.0, 32.0)));
+    }
+
+    #[test]
+    fn entity_and_hand_render() {
+        let mut em = entity_hud::EntityMesh::default();
+        em.push_creature(
+            Vec3::new(2.0, 0.0, 2.0),
+            0.3,
+            1.2,
+            [0.8, 0.7, 0.6, 1.0],
+            [0.4, 0.3, 0.2, 1.0],
+            false,
+        );
+        em.push_first_person_hand(
+            Vec3::ZERO,
+            Vec3::NEG_Z,
+            Vec3::X,
+            Vec3::Y,
+            0.0,
+            0.5,
+            [0.4, 0.7, 0.3, 1.0],
+        );
+        assert!(em.vertices.len() > 100);
+        assert!(!em.indices.is_empty());
+
+        let mut hb = entity_hud::HudBatch::default();
+        hb.rect_px(10.0, 10.0, 100.0, 40.0, 1280.0, 720.0, [0.1, 0.1, 0.1, 0.8]);
+        hb.text_px(20.0, 20.0, 3.0, "PLAY", 1280.0, 720.0, [1.0, 1.0, 1.0, 1.0]);
+        assert!(!hb.indices.is_empty());
     }
 }

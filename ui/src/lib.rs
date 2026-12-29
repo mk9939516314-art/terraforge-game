@@ -1,4 +1,5 @@
 pub mod controls;
+pub mod hud_builder;
 
 use serde::{Deserialize, Serialize};
 

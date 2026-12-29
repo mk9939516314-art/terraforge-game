@@ -1315,6 +1315,7 @@ dependencies = [
  "glam",
  "log",
  "raw-window-handle",
+ "rayon",
  "terraforge-audio",
  "terraforge-core",
  "terraforge-data",
@@ -1414,6 +1415,7 @@ dependencies = [
  "glam",
  "serde",
  "terraforge-core",
+ "terraforge-render",
  "terraforge-sim",
 ]
 

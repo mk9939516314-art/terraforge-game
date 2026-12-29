@@ -4,6 +4,7 @@ pub mod farming;
 pub mod inventory;
 pub mod meta;
 pub mod physics;
+pub mod session;
 pub mod stations;
 pub mod survival;
 

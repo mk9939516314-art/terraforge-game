@@ -106,6 +106,93 @@ fn main() {
     let height = 720;
     let t0 = Instant::now();
     let pixels = match scene.as_str() {
+        "game" => {
+            let mut session = terraforge_sim::session::GameSession::new(42_991);
+            session.step(0.05);
+            let mut combined = terraforge_render::mesher::ChunkMesh::default();
+            let y_bands = [48i32, 64, 80, 96];
+            for (pos, col) in &session.chunks {
+                for &wy_base in &y_bands {
+                    let mut sub = SubchunkGrid::default();
+                    let base_idx = (wy_base - terraforge_core::MIN_Y).max(0) as usize;
+                    for y in 0..16 {
+                        let wy = base_idx + y;
+                        for z in 0..16 {
+                            for x in 0..16 {
+                                sub.set(x, y, z, col.get(x, wy, z));
+                                sub.set_light(
+                                    x,
+                                    y,
+                                    z,
+                                    col.sky_light(x, wy, z),
+                                    col.block_light(x, wy, z),
+                                );
+                            }
+                        }
+                    }
+                    let part = greedy_mesh_subchunk(
+                        &sub,
+                        [(pos.x * 16) as f32, wy_base as f32, (pos.z * 16) as f32],
+                    );
+                    let base = combined.vertices.len() as u32;
+                    combined.vertices.extend(part.vertices);
+                    combined
+                        .indices
+                        .extend(part.indices.into_iter().map(|i| i + base));
+                }
+            }
+
+            let eye = session.camera_eye();
+            let fwd = session.camera_forward();
+            let right = fwd.cross(Vec3::Y).normalize_or_zero();
+            let up = right.cross(fwd).normalize_or_zero();
+
+            let mut entities = terraforge_render::entity_hud::EntityMesh::default();
+            for c in &session.creatures {
+                let (body_col, head_col, biped) = match c.kind {
+                    terraforge_sim::creatures::CreatureKind::MeadowCow => {
+                        ([0.45, 0.30, 0.20, 1.0], [0.85, 0.80, 0.75, 1.0], false)
+                    }
+                    terraforge_sim::creatures::CreatureKind::WoolyLamb => {
+                        ([0.92, 0.92, 0.90, 1.0], [0.78, 0.70, 0.62, 1.0], false)
+                    }
+                    terraforge_sim::creatures::CreatureKind::DuskStalker => {
+                        ([0.18, 0.42, 0.24, 1.0], [0.22, 0.52, 0.28, 1.0], true)
+                    }
+                    _ => ([0.62, 0.42, 0.28, 1.0], [0.42, 0.30, 0.22, 1.0], false),
+                };
+                entities.push_creature(c.position, c.id as f32, 0.8, body_col, head_col, biped);
+            }
+            if let Some(hit) = session.raycast(5.5) {
+                entities.push_target_highlight(hit.block.as_vec3());
+            }
+            entities.push_first_person_hand(
+                eye,
+                fwd,
+                right,
+                up,
+                session.yaw,
+                0.2,
+                [0.72, 0.52, 0.34, 1.0],
+            );
+
+            let hud =
+                terraforge_ui::hud_builder::build_game_hud(&session, width as f32, height as f32);
+            terraforge_render::game_renderer::render_offscreen_game(
+                &ctx,
+                width,
+                height,
+                eye,
+                eye + fwd,
+                &combined.vertices,
+                &combined.indices,
+                &entities.vertices,
+                &entities.indices,
+                &hud.vertices,
+                &hud.indices,
+            )
+            .expect("render offscreen full game")
+        }
         "world" => {
             let mut col = terraforge_world::terrain::generate_surface_chunk(
                 42_991,

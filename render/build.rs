@@ -6,6 +6,10 @@ fn main() {
         ("shaders/triangle.frag", "triangle.frag.spv"),
         ("shaders/chunk.vert", "chunk.vert.spv"),
         ("shaders/chunk.frag", "chunk.frag.spv"),
+        ("shaders/entity.vert", "entity.vert.spv"),
+        ("shaders/entity.frag", "entity.frag.spv"),
+        ("shaders/hud.vert", "hud.vert.spv"),
+        ("shaders/hud.frag", "hud.frag.spv"),
     ];
 
     let out_dir = PathBuf::from(env::var("OUT_DIR").expect("OUT_DIR must be set"));
