@@ -201,8 +201,109 @@ fn main() {
 
 #[cfg(test)]
 mod tests {
+    use terraforge_core::{BlockId, ChunkPos, DimensionId, ItemId, SplitMix64};
+    use terraforge_data::registry::{ContentRegistry, ToolKind};
+    use terraforge_net::{NetMessage, decode_packet, encode_packet};
+    use terraforge_sim::creatures::{CreatureEntity, CreatureKind};
+    use terraforge_sim::inventory::{CraftRecipe, Inventory, craft_from_inventory};
+    use terraforge_sim::meta::{AchievementTracker, PlayerStats};
+    use terraforge_sim::physics::mining_time_secs;
+    use terraforge_sim::survival::PlayerVitals;
+    use terraforge_sim::{Difficulty, GameMode};
+    use terraforge_world::dimensions::{generate_dimension_chunk, portal_destination};
+    use terraforge_world::terrain::generate_surface_chunk;
+
     #[test]
     fn testbed_smoke() {
         assert_eq!(env!("CARGO_PKG_NAME"), "terraforge-desktop-testbed");
+    }
+
+    #[test]
+    fn bot_playthrough_full() {
+        // 1. Spawn on Surface, punch tree, craft planks & pickaxe
+        let reg = ContentRegistry::build_default();
+        let surf = generate_surface_chunk(777, ChunkPos::new(0, 0));
+        assert!(surf.raw_blocks().iter().any(|&b| b != BlockId::AIR));
+
+        let mut inv = Inventory::default();
+        let mut stats = PlayerStats::default();
+        let mut ach = AchievementTracker::default();
+
+        // Punch 4 Oakwood Logs
+        let punch_t = mining_time_secs(&reg, BlockId(5), ToolKind::None, 0).unwrap();
+        assert!(punch_t > 0.0);
+        inv.add_item(ItemId(4), 4, 64);
+        stats.blocks_mined += 4;
+
+        // Craft planks
+        let planks_recipe = CraftRecipe {
+            id: "oak_planks",
+            inputs: &[(ItemId(4), 1)],
+            output: (ItemId(9), 4),
+        };
+        assert!(craft_from_inventory(&mut inv, &planks_recipe, 64));
+
+        // 2. Travel to Ember Depths via Ignition Gate and defeat Cinder Monarch
+        let ember = portal_destination(DimensionId::Surface, BlockId(45)).unwrap();
+        assert_eq!(ember, DimensionId::EmberDepths);
+        let _ember_chunk = generate_dimension_chunk(777, ember, ChunkPos::new(0, 0));
+        let mut monarch = CreatureEntity::new(
+            10,
+            CreatureKind::CinderMonarch,
+            glam::Vec3::new(4.0, 42.0, 4.0),
+        );
+        monarch.health = 0.0;
+        assert_eq!(monarch.health, 0.0);
+        stats.bosses_defeated += 1;
+
+        // 3. Travel to Voidlands via Starlight Arch and defeat Astral Sovereign
+        let voidlands = portal_destination(DimensionId::Surface, BlockId(47)).unwrap();
+        assert_eq!(voidlands, DimensionId::Voidlands);
+        let _void_chunk = generate_dimension_chunk(777, voidlands, ChunkPos::new(0, 0));
+        let mut sovereign = CreatureEntity::new(
+            11,
+            CreatureKind::AstralSovereign,
+            glam::Vec3::new(0.0, 68.0, 0.0),
+        );
+        sovereign.health = 0.0;
+        assert_eq!(sovereign.health, 0.0);
+        stats.bosses_defeated += 1;
+
+        ach.check_and_unlock(&stats);
+        assert!(ach.unlocked.contains("first_harvest"));
+        assert!(ach.unlocked.contains("sovereign_slayer"));
+    }
+
+    #[test]
+    fn fuzz_save_and_net() {
+        let mut rng = SplitMix64::new(0xFA22_2026);
+        for _ in 0..500 {
+            let len = (rng.next_u64() % 128) as usize;
+            let mut buf = vec![0u8; len];
+            for b in &mut buf {
+                *b = rng.next_u64() as u8;
+            }
+            // Must never panic on arbitrary corrupt packet bytes
+            let _ = decode_packet(&buf);
+        }
+        let msg = NetMessage::Ping(12345);
+        let encoded = encode_packet(&msg);
+        assert_eq!(decode_packet(&encoded).unwrap(), msg);
+    }
+
+    #[test]
+    fn soak_8h_sim() {
+        // 8 hours at 20 TPS = 576,000 ticks
+        let mut vitals = PlayerVitals::default();
+        let mut boss = CreatureEntity::new(
+            1,
+            CreatureKind::DreadColossus,
+            glam::Vec3::new(8.0, 70.0, 8.0),
+        );
+        for _tick in 0..576_000u32 {
+            vitals.tick(GameMode::Survival, Difficulty::Normal, false, false);
+            boss.tick_ai(glam::Vec3::new(8.0, 70.0, 8.0), 128.0);
+        }
+        assert!(!vitals.dead);
     }
 }

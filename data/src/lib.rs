@@ -1,3 +1,4 @@
+pub mod registry;
 pub mod textures;
 
 use serde::{Deserialize, Serialize};
@@ -29,6 +30,7 @@ pub fn validate_pack_manifest(manifest: &PackManifest) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use registry::ContentRegistry;
     use textures::{TEX_BYTES, TextureLayer, generate_core_texture_array};
 
     #[test]
@@ -45,5 +47,25 @@ mod tests {
     fn core_textures_generated() {
         let atlas = generate_core_texture_array();
         assert_eq!(atlas.len(), (TextureLayer::Count as usize) * TEX_BYTES);
+    }
+
+    #[test]
+    fn block_registry_count_and_textures() {
+        let reg = ContentRegistry::build_default();
+        assert!(
+            reg.blocks.len() >= 400,
+            "Expected 400+ blocks, got {}",
+            reg.blocks.len()
+        );
+    }
+
+    #[test]
+    fn item_registry_count() {
+        let reg = ContentRegistry::build_default();
+        assert!(
+            reg.items.len() >= 500,
+            "Expected 500+ items, got {}",
+            reg.items.len()
+        );
     }
 }

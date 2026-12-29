@@ -18,9 +18,24 @@ android {
         }
     }
 
+    signingConfigs {
+        create("release") {
+            val ksPath = System.getenv("TERRAFORGE_KEYSTORE")
+            if (ksPath != null) {
+                storeFile = file(ksPath)
+                storePassword = System.getenv("TERRAFORGE_KEYSTORE_PASS") ?: ""
+                keyAlias = System.getenv("TERRAFORGE_KEY_ALIAS") ?: "terraforge"
+                keyPassword = System.getenv("TERRAFORGE_KEY_PASS") ?: ""
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
+            if (System.getenv("TERRAFORGE_KEYSTORE") != null) {
+                signingConfig = signingConfigs.getByName("release")
+            }
         }
     }
 

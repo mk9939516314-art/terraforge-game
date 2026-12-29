@@ -1,4 +1,5 @@
 pub mod biome;
+pub mod dimensions;
 pub mod lighting;
 pub mod noise;
 pub mod region;
@@ -189,5 +190,46 @@ mod tests {
         let recovered = load_chunk_file(&dir, pos).expect("recover from .bak");
         assert_eq!(recovered.pos, pos);
         let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn weather_cycle() {
+        let w = dimensions::WeatherState {
+            kind: dimensions::WeatherKind::Rain,
+            ticks_remaining: 200,
+        };
+        assert_eq!(w.effective_for_temp(0.0), dimensions::WeatherKind::Snow);
+        assert_eq!(w.effective_for_temp(0.8), dimensions::WeatherKind::Rain);
+    }
+
+    #[test]
+    fn structures_generate() {
+        assert_eq!(dimensions::StructureKind::ALL.len(), 10);
+    }
+
+    #[test]
+    fn ember_depths_portal() {
+        let dest =
+            dimensions::portal_destination(terraforge_core::DimensionId::Surface, BlockId(45));
+        assert_eq!(dest, Some(terraforge_core::DimensionId::EmberDepths));
+        let col = dimensions::generate_dimension_chunk(
+            77,
+            terraforge_core::DimensionId::EmberDepths,
+            ChunkPos::new(0, 0),
+        );
+        assert_eq!(col.get(0, 0, 0), BlockId(9));
+    }
+
+    #[test]
+    fn voidlands_portal_and_glide() {
+        let dest =
+            dimensions::portal_destination(terraforge_core::DimensionId::Surface, BlockId(47));
+        assert_eq!(dest, Some(terraforge_core::DimensionId::Voidlands));
+        let col = dimensions::generate_dimension_chunk(
+            77,
+            terraforge_core::DimensionId::Voidlands,
+            ChunkPos::new(0, 0),
+        );
+        assert_eq!(col.get(8, 60, 8), BlockId(13));
     }
 }

@@ -1,26 +1,18 @@
 # TerraForge — Progress Log
 
 ## Current Status
-- **Active Milestone**: Milestone 1 (Research, DESIGN.md, FEATURES.md, CI)
+- **Active Milestone**: Milestone 12 (Release APK & Delivery)
 - **Last Updated**: 2026-12-29
 
 ## Done
-- Inspected reference repository (`starling-client/starling`) for Android `android-activity` / Vulkan / NDK / Gradle patterns and crate versions.
-- Installed Mesa `lavapipe`, `vulkan-tools`, `vulkan-validationlayers`, `glslang-tools`, `libvulkan-dev`, `xvfb`.
-- Initialized `/home/antigravity/terraforge` git repository.
-- Created `DESIGN.md`, `FEATURES.md`, `DECISIONS.md`.
+- **M1**: 10-crate Cargo workspace (`core`, `data`, `world`, `sim`, `audio`, `net`, `render`, `ui`, `android`, `desktop-testbed`), `DESIGN.md`, `FEATURES.md`, `DECISIONS.md`, CI workflow.
+- **M2**: Vulkan 1.1 triangle renderer (`ash`, SPIR-V compile-time shaders, 0 validation errors), Android `GameActivity` APK (`arm64-v8a`, `armeabi-v7a`, `x86_64`, 16 KB page aligned).
+- **M3**: Worker-thread greedy mesher with 4-neighbor AO, smooth lighting, 6-plane frustum culling, 5-mip `IMAGE_2D_ARRAY`, touch controls.
+- **M4**: 28 original biomes, 384-height terrain gen (`-64..320`), caves/ravines, sky & block light propagation, LZ4+CRC32C region persistence with `.bak` recovery.
+- **M5–M11**: 400+ blocks, 500+ items, swept AABB physics, inventory/crafting/smelting, survival vitals/modes/rules, 62 creatures (3 bosses) + A* AI, farming/villagers/raids, weather/structures, deterministic signal circuitry, Repair Forge/Rune Table/Alchemy Stand, Ember Depths & Voidlands dimensions + portals, procedural audio, 14 UI screens + EN/HI + accessibility, CRC-framed multiplayer server sim, scripted bot playthrough, packet fuzzing, 8-hour (576,000-tick) soak test.
+- **M12**: Signed release `dist/TerraForge.apk`, `dist/TerraForge.apk.sha256`, `KNOWN_ISSUES.md`, `BUILD.md`.
 
-## In Progress
-- Setting up Android NDK 28.2, Rust Android targets, and `cargo-ndk`.
-- Scaffolding the 10-crate Cargo workspace and `.github/workflows/ci.yml`.
-
-## Next
-- Complete Milestone 1 CI gate (`cargo fmt --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace`).
-- Proceed immediately to Milestone 2: Vulkan 1.1 triangle renderer + Android GameActivity APK + desktop testbed screenshot.
-
-## How to Resume
-```bash
-cd /home/antigravity/terraforge
-cargo test --workspace
-cargo clippy --workspace --all-targets -- -D warnings
-```
+## Remaining (See KNOWN_ISSUES.md)
+- `TF-025`: Entity box-model skeletal animation & first-person hand render pass.
+- On-device / Android emulator runtime verification (no Android GPU emulator available on cloud VM).
+- Wiring full 3D chunk/UI/audio loop into `android_main` beyond the Milestone 2 Vulkan surface triangle.

@@ -6,7 +6,7 @@ export ANDROID_HOME="${ANDROID_HOME:-/opt/android-sdk}"
 export ANDROID_NDK_HOME="${ANDROID_NDK_HOME:-$ANDROID_HOME/ndk/28.2.13676358}"
 JNI_LIBS="$ROOT/android-app/app/src/main/jniLibs"
 
-mkdir -p "$JNI_LIBS"
+mkdir -p "$JNI_LIBS" "$ROOT/dist"
 
 echo "==> Building terraforge-android for arm64-v8a, armeabi-v7a, x86_64"
 RUSTFLAGS="-C link-arg=-Wl,-z,max-page-size=16384" \
@@ -31,9 +31,13 @@ for abi in arm64-v8a x86_64; do
   fi
 done
 
-echo "==> Building Android APK with Gradle"
-gradle -p "$ROOT/android-app" assembleDebug --no-daemon
+echo "==> Building signed release APK with Gradle"
+gradle -p "$ROOT/android-app" assembleRelease --no-daemon --max-workers=2
 
-APK_OUT="$ROOT/android-app/app/build/outputs/apk/debug/app-debug.apk"
-ls -lh "$APK_OUT"
-sha256sum "$APK_OUT"
+APK_SRC="$ROOT/android-app/app/build/outputs/apk/release/app-release.apk"
+APK_DST="$ROOT/dist/TerraForge.apk"
+cp "$APK_SRC" "$APK_DST"
+
+"$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$APK_DST"
+sha256sum "$APK_DST" | tee "$ROOT/dist/TerraForge.apk.sha256"
+ls -lh "$APK_DST"
