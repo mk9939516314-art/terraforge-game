@@ -1,0 +1,14 @@
+[package]
+name = "terraforge-ui"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+glam.workspace = true
+serde.workspace = true
+terraforge-core.workspace = true
+terraforge-sim.workspace = true
+
+[lints]
+workspace = true

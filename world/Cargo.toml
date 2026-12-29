@@ -1,0 +1,15 @@
+[package]
+name = "terraforge-world"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+crc32fast.workspace = true
+lz4_flex.workspace = true
+serde.workspace = true
+terraforge-core.workspace = true
+terraforge-data.workspace = true
+
+[lints]
+workspace = true

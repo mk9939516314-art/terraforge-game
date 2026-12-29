@@ -1,0 +1,25 @@
+[package]
+name = "terraforge-android"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+log.workspace = true
+terraforge-audio.workspace = true
+terraforge-core.workspace = true
+terraforge-data.workspace = true
+terraforge-net.workspace = true
+terraforge-render.workspace = true
+terraforge-sim.workspace = true
+terraforge-ui.workspace = true
+terraforge-world.workspace = true
+
+[target.'cfg(target_os = "android")'.dependencies]
+android-activity.workspace = true
+
+[lints]
+workspace = true

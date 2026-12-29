@@ -1,0 +1,22 @@
+[package]
+name = "terraforge-desktop-testbed"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+glam.workspace = true
+log.workspace = true
+png.workspace = true
+terraforge-audio.workspace = true
+terraforge-core.workspace = true
+terraforge-data.workspace = true
+terraforge-net.workspace = true
+terraforge-render.workspace = true
+terraforge-sim.workspace = true
+terraforge-ui.workspace = true
+terraforge-world.workspace = true
+winit.workspace = true
+
+[lints]
+workspace = true
